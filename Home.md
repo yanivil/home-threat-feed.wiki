@@ -24,10 +24,21 @@ proxy that refreshes a blocklist from a URL can use it.
 https://raw.githubusercontent.com/yanivil/home-threat-feed/main/spark-ioc-feed.csv
 ```
 
+For a UniFi gateway, or anything else that wants a plain IP list, the same addresses as one
+IPv4 address or CIDR network per line, kept in step with the feed:
+
+```
+https://raw.githubusercontent.com/yanivil/home-threat-feed/main/unifi-blocklist.txt
+```
+
 > [!TIP]
-> On a Spark: **Threat Prevention → IoC Feeds → New**, paste the URL, Action **Prevent**.
+> On a Spark: **Threat Prevention → IoC Feeds → New**, paste the first URL, Action **Prevent**.
 > The gateway's own "Test" button fails on this URL and on every other one; the feed still
 > loads. [[Setting up the feed on your Spark]] has the steps and the checks.
+>
+> On a UniFi gateway (Network 11): **Networks → Network Lists → Create New**, Type **IP**,
+> Source **Dynamic**, paste the second URL, refresh every 24 hours, then three Block policies.
+> [[Using the feed with other gateways]] has them.
 >
 > Another vendor? Split the CSV by type into one-value-per-line lists:
 > [[Using the feed with other gateways]].

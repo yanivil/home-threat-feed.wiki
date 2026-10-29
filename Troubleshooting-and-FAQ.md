@@ -30,9 +30,10 @@ reboot the device.
 ## Using it
 
 **I do not have a Check Point. Can I use the feed?**
-Yes. The file is plain CSV; split it by type into one-value-per-line lists and hand them to
-whatever your firewall, DNS filter or proxy refreshes from a file or URL.
-[[Using the feed with other gateways]] has the one-liners.
+Yes. A UniFi gateway (Network 11) takes `unifi-blocklist.txt`, the feed's addresses as a
+plain list, straight from the repository. Anything else: the file is plain CSV; split it by
+type into one-value-per-line lists and hand them to whatever your firewall, DNS filter or
+proxy refreshes from a file or URL. [[Using the feed with other gateways]] has both.
 
 **How often does my gateway fetch the file?**
 Every 30 minutes by default (IoC Feeds → Settings). A row committed at 07:45 is on your

@@ -30,6 +30,33 @@ on commas is safe. [[What is in the feed]] explains the rest.
 Any Quantum, Spark or Harmony product with **IoC Feeds** takes the CSV as it is:
 [[Setting up the feed on your Spark]].
 
+## UniFi (Ubiquiti)
+
+A UniFi gateway on **Network 11.0.83 or later** (UniFi OS 6.0.10 or later) refreshes a
+Network List from a URL, but the URL must return nothing but addresses. This repository
+publishes exactly that, rendered from the CSV by GitHub within a minute of every change:
+every `IP` row and every `IP Range` row as CIDR, IPv4, one per line, no comments.
+
+```
+https://raw.githubusercontent.com/yanivil/home-threat-feed/main/unifi-blocklist.txt
+```
+
+1. **Networks → Network Lists → Create New**: Type **IP**, Source **Dynamic**, paste the
+   URL, refresh every **24 hours**. The gateway alerts you when a refresh fails.
+2. **Firewall policies** (zone-based), action **Block**, placed above any allow rule for the
+   same traffic:
+   - External → Internal, the list as **source**
+   - External → Gateway, the list as **source**
+   - Internal → External, the list as **destination**
+3. After the first refresh, Network Lists shows the entry count (about 490 today).
+
+> [!NOTE]
+> Domains, URLs and hashes are not in this list. A UniFi firewall matches a domain list by
+> the addresses the names resolve to, which also hits legitimate sites on shared hosting and
+> CDNs; use a DNS filter for the feed's domains instead (below). The menu names come from
+> vendor guides for Network 11, not from Ubiquiti's own documentation, so expect small
+> differences between versions.
+
 ## Everything that takes "one entry per line"
 
 Most firewalls, DNS filters and proxies refresh a list of one value per line from a URL or a
@@ -87,15 +114,15 @@ The feed changes a few times a day; fetching more often than every 30 minutes ga
 
 | Your product wants | Give it |
 |---|---|
-| IP blocklist, address list, external IP feed | `ips.txt`, plus `ip-ranges.txt` as CIDR |
+| IP blocklist, address list, external IP feed | `unifi-blocklist.txt` straight from the repository (addresses and CIDR ranges, IPv4), or your own `ips.txt` plus `ip-ranges.txt` |
 | domain blocklist, DNS filter (Pi-hole, AdGuard Home and the like) | `domains.txt` |
 | URL filter, proxy blocklist | `urls.txt` |
 | file-hash blocklist (endpoint or mail security) | `hashes.txt` |
 
 > [!NOTE]
-> Pre-split lists at stable URLs in this repository are not published yet. If you would use
-> them, say so in [Discussions](https://github.com/yanivil/home-threat-feed/discussions); it
-> is a small addition.
+> Of the pre-split lists, only the IP one (`unifi-blocklist.txt` above) is published so far.
+> A domain, URL or hash list at a stable URL is a small addition: say which product would use
+> it in the [poll in Discussions](https://github.com/yanivil/home-threat-feed/discussions/7).
 
 ## Two things to know before you block
 
