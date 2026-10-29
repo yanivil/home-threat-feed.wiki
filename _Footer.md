@@ -1,0 +1,1 @@
+Every row is checked against VirusTotal before it is added and re-verified as it ages; it is still a blocklist run by one household for its own network. Use it with your own exceptions, and report a false positive in [Discussions](https://github.com/yanivil/home-threat-feed/discussions).
