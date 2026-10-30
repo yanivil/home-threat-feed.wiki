@@ -2,7 +2,7 @@
 
 You do not need any of this to *use* the feed; that is [[Setting up the feed on your Spark]].
 This page is for running the whole loop for your own network: your gateway's logs, your
-VirusTotal key, your repository.
+reputation-service key, your repository.
 
 ## What you need
 
@@ -12,13 +12,13 @@ VirusTotal key, your repository.
 | An always-on Mac on the LAN | yes | the jobs are macOS `launchd` agents; the Python is portable, the scheduling is not |
 | Python 3.9 or newer | yes | standard library only, nothing to install |
 | A GitHub account and a fork of this repository | yes | the gateway pulls the raw file from your fork |
-| A VirusTotal API key | yes | the free tier (500 lookups a day) is what the budgets are built around |
+| An API key for the reputation service | yes | the free tier (500 lookups a day) is what the budgets are built around |
 | A Telegram bot token and your chat id | optional | alerts, the morning brief, additions from your phone |
 | An Anthropic API key | optional | the news check and the attacker notes in alerts |
 
 ## In this order
 
-1. **Fork** the repository and give the fork a `VT_API_KEY` Actions secret
+1. **Fork** the repository and give the fork a `REPUTATION_API_KEY` Actions secret
    (Settings → Secrets and variables → Actions). The monthly re-check does nothing without it.
 2. **Clone** the fork on the Mac and run the tests: `python3 -m unittest`.
 3. **Put the keys in the login Keychain** under the service name `spark-ioc-feed`; the README

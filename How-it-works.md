@@ -16,20 +16,20 @@ flowchart TB
     end
     G[("GitHub<br/>spark-ioc-feed.csv")]
     A["GitHub Actions<br/>1st of the month"]
-    VT["VirusTotal"]
+    RS["Reputation service"]
     CL["Claude<br/>web search + fetch"]
     TG["Telegram"]
 
     S -- "security logs" --> R
     R -- "one file per day" --> D
     R -- "today's file, live" --> B
-    D -- "probing addresses" --> VT
+    D -- "probing addresses" --> RS
     NJ -- "reads the week's reporting" --> CL
-    NJ -- "candidates" --> VT
-    B -- "indicators you send" --> VT
-    VT -- "flagged rows" --> G
+    NJ -- "candidates" --> RS
+    B -- "indicators you send" --> RS
+    RS -- "flagged rows" --> G
     G -- "fetched every 30 min" --> S
-    A -- "re-check stale rows" --> VT
+    A -- "re-check stale rows" --> RS
     A -- "refresh or remove" --> G
     D -- "morning brief" --> TG
     B -- "alerts, notes" --> TG
@@ -40,9 +40,9 @@ flowchart TB
 | Job | When | What it does |
 |---|---|---|
 | **Syslog receiver** | always | Listens for the gateway's logs on UDP 5514, keeps only the gateway's datagrams, re-joins the entries the gateway splits, writes one line per entry to one file per day. Logs older than 7 days are compressed, older than 180 removed. |
-| **Daily check** | 07:30 | Takes the feed lock, pulls, lints the feed, reads the last two days of logs, looks the candidates up on VirusTotal in a fixed order, appends the confirmed rows, lints again, commits and pushes, then sends the morning brief to Telegram. |
-| **News check** | 06:30 | Asks Claude (with web search and web fetch) for the network indicators the week's public reporting names for home networks, filters the answer in code, looks up at most 40 on VirusTotal, commits what is confirmed. Its verdicts go to its own cache so they never mute the daily check. |
-| **Telegram bot** | always | Alerts on the gateway's Threat Prevention actions as they happen (capped, with a short note on the attacker), answers `/who`, and adds indicators sent to it after a VirusTotal lookup, one commit each. Only the owner's chat is served. |
+| **Daily check** | 07:30 | Takes the feed lock, pulls, lints the feed, reads the last two days of logs, runs the candidates through a reputation lookup in a fixed order, appends the confirmed rows, lints again, commits and pushes, then sends the morning brief to Telegram. |
+| **News check** | 06:30 | Asks Claude (with web search and web fetch) for the network indicators the week's public reporting names for home networks, filters the answer in code, looks up at most 40 with the reputation service, commits what is confirmed. Its verdicts go to its own cache so they never mute the daily check. |
+| **Telegram bot** | always | Alerts on the gateway's Threat Prevention actions as they happen (capped, with a short note on the attacker), answers `/who`, and adds indicators sent to it after a reputation lookup, one commit each. Only the owner's chat is served. |
 
 Plus the **monthly re-check** on GitHub Actions, which re-verifies rows by age and rewrites
 the file in place, and the `vt_check.py` command for additions by hand.
@@ -59,7 +59,7 @@ the file in place, and the `vt_check.py` command for additions by hand.
 
 ## Spending 500 lookups a day
 
-The free VirusTotal key allows 4 lookups a minute and 500 a day. A full day of a home
+The reputation service's free key allows 4 lookups a minute and 500 a day. A full day of a home
 gateway's logs holds thousands of distinct destinations, so the daily check spends its share
 in the order that pays:
 

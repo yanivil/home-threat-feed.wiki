@@ -21,7 +21,7 @@ Seven columns, comma-separated, no quoting, one indicator per row, header line s
 | `https://bad.example/x` | `URL` |
 | `44d88612fea8a8f36de82e1278abb02f` | `MD5`, also `SHA1`, `SHA256` |
 
-Column 4, `CONFIDENCE`, says how many VirusTotal engines agreed (`high` 10+, `medium` 5 to 9,
+Column 4, `CONFIDENCE`, follows the number of engines that flag it (`high` 10+, `medium` 5 to 9,
 `low` below) and is worth filtering on. Column 7, `COMMENT`, never holds a comma, so a split
 on commas is safe. [[What is in the feed]] explains the rest.
 
@@ -75,7 +75,7 @@ awk -F, '$3=="URL"      {print $2}' feed.csv > urls.txt
 awk -F, '$3 ~ /^(MD5|SHA1|SHA256)$/ {print $2}' feed.csv > hashes.txt
 ```
 
-Only the rows VirusTotal was surest about:
+Only the rows the engines were surest about:
 
 ```bash
 awk -F, '$3=="Domain" && $4=="high" {print $2}' feed.csv > domains-high.txt

@@ -9,7 +9,7 @@
 
 A Check Point Quantum Spark gateway protects a home network. It can pull a list of
 addresses, domains, URLs and file hashes from a URL and block whatever is on it. This
-project keeps such a list worth pulling: every candidate is checked against VirusTotal
+project keeps such a list worth pulling: every candidate is checked against a reputation service
 before it goes in, rows are re-verified as they age, and the list grows from three places,
 the gateway's own logs, the week's public security reporting, and indicators added by hand.
 
@@ -48,15 +48,15 @@ https://raw.githubusercontent.com/yanivil/home-threat-feed/main/unifi-blocklist.
 ```mermaid
 flowchart LR
     S["Spark gateway<br/>at home"] -- "security logs<br/>over syslog" --> M["A Mac on the LAN<br/>four small jobs"]
-    M -- "rows VirusTotal confirms" --> G[("GitHub<br/>spark-ioc-feed.csv")]
+    M -- "rows the reputation service confirms" --> G[("GitHub<br/>spark-ioc-feed.csv")]
     G -- "fetched every 30 minutes" --> S
-    V["VirusTotal"] -. "verdicts" .-> M
+    V["Reputation service"] -. "verdicts" .-> M
     N["Public security<br/>reporting"] -. "candidates" .-> M
     M -- "alerts, a morning brief" --> T["Telegram"]
 ```
 
 The gateway logs who probed it and where the LAN devices went. The Mac reads those logs,
-asks VirusTotal about the addresses that matter, writes the confirmed ones into the CSV and
+asks the reputation service about the addresses that matter, writes the confirmed ones into the CSV and
 pushes. Half an hour later the gateway pulls the file and blocks them.
 
 ## The feed in numbers
@@ -67,10 +67,10 @@ As of 2026-10-29, after ten days:
 |---|---|
 | Rows | 1,784 |
 | By type | 858 file hashes · 485 IPs · 284 domains · 155 URLs · 2 IP ranges |
-| Checked on VirusTotal before admission | 670 |
+| Checked against the reputation service before admission | 670 |
 | Republished from trusted vendor exports, re-checked after 90 days | 1,111 |
 | Addresses that probed this very network | 106 |
-| Admission bar | 5 VirusTotal engines for an IP, 3 for anything else |
+| Admission bar | 5 engines for an IP, 3 for anything else |
 | Re-verified | IPs after 60 days, domains and URLs after 180, hashes never |
 
 ## Start here
@@ -85,12 +85,12 @@ As of 2026-10-29, after ten days:
 
 ## Ground rules
 
-- **Nothing goes in unverified.** VirusTotal must flag a candidate at the admission bar, or
+- **Nothing goes in unverified.** The reputation service must flag a candidate at the admission bar, or
   the row says plainly that it was added without a check and gets re-checked after 90 days.
 - **Nothing stays forever.** Attacker servers are re-leased within weeks, so rows are
-  re-verified by age and removed once VirusTotal stops flagging them.
-- **Nothing the feed needs is ever blocked.** A linter refuses GitHub, Telegram, VirusTotal
-  and the Anthropic API, and runs before every commit.
+  re-verified by age and removed once the reputation service stops flagging them.
+- **Nothing the feed needs is ever blocked.** A linter refuses GitHub, Telegram, the reputation
+  service and the Anthropic API, and runs before every commit.
 - **Nothing private is published.** The repository names no address, host or person of the
   network it protects, and no vendor whose exports it republishes.
 

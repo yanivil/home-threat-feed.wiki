@@ -46,22 +46,22 @@ Logs → filter on the feed's name. Inbound probes from feed addresses show as A
 
 **Something legitimate is blocked.**
 Open a thread in [Discussions](https://github.com/yanivil/home-threat-feed/discussions) with
-the value. Meanwhile, add it to your gateway's exceptions. Rows that VirusTotal stops
+the value. Meanwhile, add it to your gateway's exceptions. Rows that a reputation service stops
 flagging are removed at the monthly re-check anyway.
 
 **Can I suggest an indicator?**
-Yes, in Discussions. It goes through the same VirusTotal check as everything else; the bar
+Yes, in Discussions. It goes through the same reputation check as everything else; the bar
 is 5 engines for an IP and 3 for a domain, URL or hash.
 
 **Will this block my own site or service?**
-Only if VirusTotal flags it at the bar. Private addresses, the big vendor domains and shared
+Only if the reputation service flags it at the bar. Private addresses, the big vendor domains and shared
 platforms as a whole are never added, and the linter refuses the hosts the system needs.
 
 ## Trusting it
 
 **Is it safe to use a stranger's blocklist?**
 Judge for yourself from [[What is in the feed]]: every row says where it came from and when
-VirusTotal last confirmed it, nothing is added on anyone's say-so without being marked and
+the reputation service last confirmed it, nothing is added on anyone's say-so without being marked and
 re-checked, and the whole history is in the repository's commits. It is still a blocklist run
 by one household for its own network: read the `COMMENT` column, keep your own exceptions, and
 treat `low` confidence rows as a hint, not a verdict.
@@ -81,7 +81,7 @@ It stopped at the lint after a hand edit broke the file (a space around a comma,
 comment, a missing field). The log and the morning brief name the line; fix it and the next
 run proceeds.
 
-**VirusTotal quota ran out mid-run.**
+**The lookup quota ran out mid-run.**
 Normal on a busy day. What was confirmed so far is committed; the rest waits for tomorrow,
 and anything looked up is remembered for 30 days so it is not asked twice.
 

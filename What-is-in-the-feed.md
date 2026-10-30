@@ -5,19 +5,19 @@ per indicator, seven comma-separated columns, no quoting.
 
 ```
 # UNIQ-NAME,VALUE,TYPE,CONFIDENCE,SEVERITY,PRODUCT,COMMENT
-vt-ip-3f9a1c2b7d,185.1.2.7,IP,high,high,AB,Inbound probe - VT 14/94 malicious 2026-10-27
-vt-domain-381783eca4,cloud.g-drive.cam,Domain,high,high,AB,CL-STA-1178 (Iranian-nexus) - Unit 42 2026-10-06 - VT 13/92 malicious 2026-10-19
-trusted-sha256-9c0e4b11aa,8f3e…c21d,SHA256,high,high,AV,Stealer - External export 2026-10-22 - added without VirusTotal check 2026-10-22
+vt-ip-3f9a1c2b7d,185.1.2.7,IP,high,high,AB,Inbound probe - confirmed 2026-10-27
+vt-domain-381783eca4,cloud.g-drive.cam,Domain,high,high,AB,CL-STA-1178 (Iranian-nexus) - Unit 42 2026-10-06 - confirmed 2026-10-19
+trusted-sha256-9c0e4b11aa,8f3e…c21d,SHA256,high,high,AV,Stealer - External export 2026-10-22 - added unchecked 2026-10-22
 ```
 
 ## The columns
 
 | Column | What it holds |
 |---|---|
-| `UNIQ-NAME` | `vt-<type>-<hash of the value>` for rows VirusTotal confirmed, `trusted-<type>-<hash>` for rows added on a publisher's word. The same value always gets the same name. |
+| `UNIQ-NAME` | `vt-<type>-<hash of the value>` for rows a reputation service confirmed, `trusted-<type>-<hash>` for rows added on a publisher's word. The same value always gets the same name. |
 | `VALUE` | the indicator, normalised: lower-case domains and hashes, public addresses only, ranges as `a.b.c.d-a.b.c.e` |
 | `TYPE` | `IP`, `IP Range`, `Domain`, `URL`, `MD5`, `SHA1`, `SHA256` |
-| `CONFIDENCE` | how many VirusTotal engines agreed: `high` at 10 or more, `medium` at 5 to 9, `low` below. Your Threat Prevention policy decides whether low-confidence rows block or only log. |
+| `CONFIDENCE` | follows the number of engines that flag it: `high` at 10 or more, `medium` at 5 to 9, `low` below. Your Threat Prevention policy decides whether low-confidence rows block or only log. |
 | `SEVERITY` | always `high` |
 | `PRODUCT` | `AB` (Anti-Bot) for addresses, names and URLs; `AV` (Anti-Virus) for hashes. Check Point's blade names; other products ignore the column. |
 | `COMMENT` | where the row came from, and the dates the re-verification reads |
@@ -28,12 +28,12 @@ The comment is the row's provenance, newest note last:
 
 | Note | Meaning |
 |---|---|
-| `VT 14/94 malicious 2026-10-27` | 14 of 94 VirusTotal engines flagged it on that day. Refreshed at every re-check. |
+| `confirmed 2026-10-27` | enough engines flagged it on that day to meet the admission bar. Refreshed at every re-check. |
 | `Inbound probe` | the address probed the gateway that publishes this feed |
 | `seen in Spark logs 2026-10-25` | and it was still probing on that day (refreshed at most monthly) |
 | `News 2026-10-28 fake browser update` | named in public security reporting dated that day; the theme in plain words, never the publication |
 | `External export 2026-10-22` | republished from a vendor's indicator export; the vendor is not named |
-| `added without VirusTotal check 2026-10-22` | taken on the publisher's word; re-checked 90 days later |
+| `added unchecked 2026-10-22` | taken on the publisher's word; re-checked 90 days later |
 | `CL-STA-1178 (Iranian-nexus) - Unit 42 2026-10-06` | a label typed by hand when the row was added |
 
 ## Where rows come from
@@ -44,7 +44,7 @@ flowchart TB
     B["Public security reporting<br/>read once a day, at most 40 candidates"] --> V
     C["Indicators typed or sent by hand<br/>(a Telegram message, a text file)"] --> V
     D["Trusted vendor exports<br/>(spreadsheets, filtered)"] --> F
-    V{"VirusTotal<br/>5 engines for an IP<br/>3 for anything else"} -- "flagged" --> F[("spark-ioc-feed.csv")]
+    V{"Reputation service<br/>5 engines for an IP<br/>3 for anything else"} -- "flagged" --> F[("spark-ioc-feed.csv")]
     V -- "clean" --> X["not added"]
     F -- "every 1st of the month" --> R["Re-check by age<br/>stale rows refreshed or removed"]
     R --> F
@@ -52,20 +52,20 @@ flowchart TB
 
 **The gateway's logs.** Outbound destinations a LAN device reached are *reported, never
 added*: a device talking to a flagged host is a device to look at, not a feed row. Inbound
-sources that probed the WAN five times or more are looked up and added when VirusTotal flags
+sources that probed the WAN five times or more are looked up and added when the reputation service flags
 them, at most 20 a run. These are the rows marked `Inbound probe`; 106 of them so far.
 
 **Public reporting.** Once a day a Claude model with web search reads the week's security
 reporting for network indicators that matter to a home (consumer phishing, commodity
 malware delivery and control, fake installers, scam domains). The project's own code then
 drops vendor and shared-platform names, stale reports, private addresses and anything already
-checked, keeps at most 40, and VirusTotal admits them at the usual bar.
+checked, keeps at most 40, and the reputation service admits them at the usual bar.
 
 **By hand.** Anything the maintainer types, or sends to the project's Telegram bot, is looked
 up the same way. A hand-written label goes into the comment.
 
 **Trusted exports.** Vendor indicator exports can be republished without a lookup, labelled
-`External export <date>` and `added without VirusTotal check <date>`. A filter first drops what
+`External export <date>` and `added unchecked <date>`. A filter first drops what
 a blocking feed must never hold: shared hosting platforms, CDN front-end addresses, Tor
 addresses, placeholders, CIDRs. These rows are re-checked after 90 days and then either become
 ordinary checked rows or disappear.
@@ -88,7 +88,7 @@ list before every commit; a row that fails never reaches the file.
 
 ## How rows age
 
-Rows are not expired by age. They are *re-verified* by age and removed only when VirusTotal
+Rows are not expired by age. They are *re-verified* by age and removed only when the reputation service
 no longer flags them above the admission bar:
 
 | Type | Re-verified after | Removed when |

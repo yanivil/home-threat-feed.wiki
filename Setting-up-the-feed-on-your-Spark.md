@@ -93,6 +93,6 @@ gone quiet usually comes back after a reboot; its boot shows in the logs as a bu
 
 You will see the feed's hits under **Logs** with the indicator name you chose and, in the
 details, the row's `UNIQ-NAME` and `COMMENT`: the comment tells you where the row came from
-and when VirusTotal last confirmed it. [[What is in the feed]] explains how to read it.
+and when a reputation service last confirmed it. [[What is in the feed]] explains how to read it.
 
 Something off? [[Troubleshooting and FAQ]].
