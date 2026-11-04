@@ -5,8 +5,8 @@ per indicator, seven comma-separated columns, no quoting.
 
 ```
 # UNIQ-NAME,VALUE,TYPE,CONFIDENCE,SEVERITY,PRODUCT,COMMENT
-vt-ip-3f9a1c2b7d,185.1.2.7,IP,high,high,AB,Inbound probe - confirmed 2026-10-27
-vt-domain-381783eca4,cloud.g-drive.cam,Domain,high,high,AB,CL-STA-1178 (Iranian-nexus) - Unit 42 2026-10-06 - confirmed 2026-10-19
+confirmed-ip-3f9a1c2b7d,185.1.2.7,IP,high,high,AB,Inbound probe - confirmed 2026-10-27
+confirmed-domain-381783eca4,cloud.g-drive.cam,Domain,high,high,AB,CL-STA-1178 (Iranian-nexus) - External report 2026-10-06 - confirmed 2026-10-19
 trusted-sha256-9c0e4b11aa,8f3e…c21d,SHA256,high,high,AV,Stealer - External export 2026-10-22 - added unchecked 2026-10-22
 ```
 
@@ -14,7 +14,7 @@ trusted-sha256-9c0e4b11aa,8f3e…c21d,SHA256,high,high,AV,Stealer - External exp
 
 | Column | What it holds |
 |---|---|
-| `UNIQ-NAME` | `vt-<type>-<hash of the value>` for rows a reputation service confirmed, `trusted-<type>-<hash>` for rows added on a publisher's word. The same value always gets the same name. |
+| `UNIQ-NAME` | `confirmed-<type>-<hash of the value>` for rows a reputation service confirmed, `trusted-<type>-<hash>` for rows added on a publisher's word. The same value always gets the same name. |
 | `VALUE` | the indicator, normalised: lower-case domains and hashes, public addresses only, ranges as `a.b.c.d-a.b.c.e` |
 | `TYPE` | `IP`, `IP Range`, `Domain`, `URL`, `MD5`, `SHA1`, `SHA256` |
 | `CONFIDENCE` | follows the number of engines that flag it: `high` at 10 or more, `medium` at 5 to 9, `low` below. Your Threat Prevention policy decides whether low-confidence rows block or only log. |
@@ -34,7 +34,7 @@ The comment is the row's provenance, newest note last:
 | `News 2026-10-28 fake browser update` | named in public security reporting dated that day; the theme in plain words, never the publication |
 | `External export 2026-10-22` | republished from a vendor's indicator export; the vendor is not named |
 | `added unchecked 2026-10-22` | taken on the publisher's word; re-checked 90 days later |
-| `CL-STA-1178 (Iranian-nexus) - Unit 42 2026-10-06` | a label typed by hand when the row was added |
+| `CL-STA-1178 (Iranian-nexus) - External report 2026-10-06` | a label typed by hand when the row was added; the report's publisher is not named |
 
 ## Where rows come from
 
