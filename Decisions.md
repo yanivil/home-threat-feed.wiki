@@ -13,7 +13,7 @@ One line each here.
 | **D4** | Domains and URLs are re-verified every 180 days; IPs every 60. | Addresses are re-leased within weeks; domains drop and get re-registered on a scale of months. |
 | **D5** | Rows added without a reputation check join the re-check clock after 90 days; an IP seen probing this network runs a longer clock from its last sighting. | A probe is first-hand evidence, and the engine count for a scanner decays while the scanning goes on. |
 | **D6** | Alerts, the morning brief and additions by hand go through a Telegram bot serving one private chat. | The phone is where the owner is; the chat is also the audit trail. |
-| **D7** | A daily news agent: Claude reads the week's public reporting, the project's code filters, a reputation service admits. | Home-relevant indicators appear in reporting days before they appear in a home's own logs; the model proposes, the code and the reputation service decide. |
+| **D7** | A news agent (daily until 2026-11-30, then weekly on Sundays: D15): Claude reads the week's public reporting, the project's code filters, a reputation service admits. | Home-relevant indicators appear in reporting days before they appear in a home's own logs; the model proposes, the code and the reputation service decide. |
 | **D8** | The public repository names nothing of the network it protects, lints the feed before every commit and pins its workflow by commit. | A feed for friends must be public; the network behind it must not be. |
 | **D9** | The daily check spends its lookups inbound sources first, then the 40 busiest outbound addresses, then names collapsed into families. | A day's logs ask for six times the free quota; the order decides whether the feed ever reaches the attackers. |
 

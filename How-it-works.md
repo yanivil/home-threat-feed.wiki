@@ -10,7 +10,7 @@ flowchart TB
         subgraph mac["Mac on the LAN (launchd)"]
             R["syslog_receiver.py<br/>always on · UDP 5514"]
             D["daily_check.sh<br/>07:30"]
-            NJ["news_check.sh<br/>06:30"]
+            NJ["news_check.sh<br/>Sundays 06:30"]
             B["telegram_bot.py<br/>always on"]
         end
     end
@@ -41,7 +41,7 @@ flowchart TB
 |---|---|---|
 | **Syslog receiver** | always | Listens for the gateway's logs on UDP 5514, keeps only the gateway's datagrams, re-joins the entries the gateway splits, writes one line per entry to one file per day. Logs older than 7 days are compressed, older than 180 removed. |
 | **Daily check** | 07:30 | Takes the feed lock, pulls, lints the feed, reads the last two days of logs, runs the candidates through a reputation lookup in a fixed order, appends the confirmed rows, lints again, commits and pushes, then sends the morning brief to Telegram. |
-| **News check** | 06:30 | Asks Claude (with web search and web fetch) for the network indicators the week's public reporting names for home networks, filters the answer in code, looks up at most 40 with the reputation service, commits what is confirmed. Its verdicts go to its own cache so they never mute the daily check. |
+| **News check** | Sundays 06:30 | Asks Claude (with web search and web fetch) for the network indicators the week's public reporting names for home networks, filters the answer in code, looks up at most 40 with the reputation service, commits what is confirmed. Its verdicts go to its own cache so they never mute the daily check. |
 | **Telegram bot** | always | Alerts on the gateway's Threat Prevention actions as they happen (capped, with a short note on the attacker), answers `/who`, and adds indicators sent to it after a reputation lookup, one commit each. Only the owner's chat is served. |
 
 Plus the **monthly re-check** on GitHub Actions, which re-verifies rows by age and rewrites
@@ -52,7 +52,7 @@ the file in place, and the `vt_check.py` command for additions by hand.
 | Time | What happens |
 |---|---|
 | all day | the receiver writes the gateway's logs; the bot watches today's file and alerts within seconds of a Threat Prevention action |
-| 06:30 | the news check runs, about 15 minutes end to end |
+| 06:30 (Sundays) | the weekly news check runs, about 15 minutes end to end |
 | 07:30 | the daily check runs; the morning brief arrives on Telegram when it is done |
 | every 30 min | the gateway pulls the feed |
 | 1st of the month, 03:17 UTC | the re-check on GitHub Actions |
