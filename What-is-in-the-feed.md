@@ -50,12 +50,13 @@ flowchart TB
     R --> F
 ```
 
-**The gateway's logs.** Outbound destinations a LAN device reached are *reported, never
-added*: a device talking to a flagged host is a device to look at, not a feed row. Inbound
+**The gateway's logs.** An outbound destination a LAN device reached is added only when 5 or
+more engines flag it (marked `Outbound destination`); one flagged by fewer is reported, not
+added. Either way a device talking to a flagged host is a device to look at. Inbound
 sources that probed the WAN five times or more are looked up and added when the reputation service flags
 them, at most 20 a run. These are the rows marked `Inbound probe`; 106 of them so far.
 
-**Public reporting.** Once a day a Claude model with web search reads the week's security
+**Public reporting.** Once a week, on Sundays, a Claude model with web search reads the week's security
 reporting for network indicators that matter to a home (consumer phishing, commodity
 malware delivery and control, fake installers, scam domains). The project's own code then
 drops vendor and shared-platform names, stale reports, private addresses and anything already

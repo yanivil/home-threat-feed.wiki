@@ -47,12 +47,12 @@ https://raw.githubusercontent.com/yanivil/home-threat-feed/main/unifi-blocklist.
 
 ```mermaid
 flowchart LR
-    S["Spark gateway<br/>at home"] -- "security logs<br/>over syslog" --> M["A Mac on the LAN<br/>four small jobs"]
+    S["Spark gateway<br/>at home"] -- "security logs<br/>over syslog" --> M["A Mac on the LAN<br/>five small jobs"]
     M -- "rows the reputation service confirms" --> G[("GitHub<br/>spark-ioc-feed.csv")]
     G -- "fetched every 30 minutes" --> S
     V["Reputation service"] -. "verdicts" .-> M
     N["Public security<br/>reporting"] -. "candidates" .-> M
-    M -- "alerts, a morning brief" --> T["Telegram"]
+    M -- "alerts, a weekly report" --> T["Telegram"]
 ```
 
 The gateway logs who probed it and where the LAN devices went. The Mac reads those logs,
